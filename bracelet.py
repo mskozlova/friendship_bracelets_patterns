@@ -13,6 +13,8 @@ class Thread:
         
 class Knot:
     def __init__(self, in_left, in_right, mode=0):
+        self.in_left = in_left
+        self.in_right = in_right
         if mode == 0:
             self.colour = in_left.colour
             self.direction = "left"
@@ -114,7 +116,7 @@ class Bracelet:
             if row_num % 2 == 1:
                 start_point = (c.IMG_CELL_WIDTH * (row_num - 1) // 2 + c.IMG_CELL_WIDTH // 2, c.IMG_CELL_WIDTH)
             
-            for knot_num, knot in enumerate(row):
+            for knot in row[::-1]:
                 draw.polygon(
                     [
                         start_point, util.add(start_point, (c.IMG_CELL_WIDTH // 2, -c.IMG_CELL_WIDTH // 2)), 
@@ -123,15 +125,40 @@ class Bracelet:
                     fill=knot.colour, outline=c.OUTLINE_LIGHT
                 )
                 start_point = util.add(start_point, (0, c.IMG_CELL_WIDTH))
+                
     
-    def _draw_pattern(self, img, from_height):
+    def _draw_pattern_threads(self, img, from_height):
         draw = ImageDraw.Draw(img)
         
         for row_num, row in enumerate(self.rows):
             start_point = (c.PATTERN_KNOT_GAP, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
             if row_num % 2 == 1:
                 start_point = (c.PATTERN_KNOT_GAP * 2, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
-            for knot_num, knot in enumerate(row[::-1]):
+            for _, knot in enumerate(row):
+                util.draw_thread(
+                    draw, start_point, 
+                    length=2 * c.PATTERN_KNOT_GAP, 
+                    width=c.PATTERN_KNOT_RADIUS // 2,
+                    direction="left",
+                    fill=knot.in_left.colour
+                )
+                util.draw_thread(
+                    draw, start_point, 
+                    length=2 * c.PATTERN_KNOT_GAP, 
+                    width=c.PATTERN_KNOT_RADIUS // 2,
+                    direction="right",
+                    fill=knot.in_right.colour
+                )
+                start_point = util.add(start_point, (c.PATTERN_KNOT_GAP * 2, 0))
+    
+    def _draw_pattern_knots(self, img, from_height):
+        draw = ImageDraw.Draw(img)
+        
+        for row_num, row in enumerate(self.rows):
+            start_point = (c.PATTERN_KNOT_GAP, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
+            if row_num % 2 == 1:
+                start_point = (c.PATTERN_KNOT_GAP * 2, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
+            for _, knot in enumerate(row):
                 draw.circle(
                     start_point,
                     radius=c.PATTERN_KNOT_RADIUS,
@@ -139,7 +166,10 @@ class Bracelet:
                     outline=c.OUTLINE_DARK,
                     width=2
                 )
-                util.draw_arrow(draw, start_point, c.PATTERN_KNOT_RADIUS, knot.direction, c.OUTLINE_LIGHT) # TODO: adjust colour to background
+                util.draw_arrow(
+                    draw, start_point, c.PATTERN_KNOT_RADIUS, 
+                    knot.direction, c.OUTLINE_LIGHT
+                ) # TODO: adjust colour to background
                 start_point = util.add(start_point, (c.PATTERN_KNOT_GAP * 2, 0))
     
     def show_img(self, include_pattern=False):
@@ -164,6 +194,7 @@ class Bracelet:
         
         self._draw_final_look(img)
         if include_pattern:
-            self._draw_pattern(img, from_height=init_height+c.PATTERN_BLANK_SPACE)
+            self._draw_pattern_threads(img, from_height=init_height+c.PATTERN_BLANK_SPACE)
+            self._draw_pattern_knots(img, from_height=init_height+c.PATTERN_BLANK_SPACE)
         
         return img
