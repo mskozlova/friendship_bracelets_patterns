@@ -109,6 +109,11 @@ class Bracelet:
                 print(knot.colour, end=" ")
             print()
             
+    def _drawable_rows(self):
+        if self.pattern_size is not None:
+            return self.rows[:self.pattern_size]
+        return self.rows
+            
     def _draw_final_look(self, img):
         draw = ImageDraw.Draw(img)
         for row_num, row in enumerate(self.rows):
@@ -129,8 +134,8 @@ class Bracelet:
     
     def _draw_pattern_threads(self, img, from_height):
         draw = ImageDraw.Draw(img)
-        
-        for row_num, row in enumerate(self.rows):
+
+        for row_num, row in enumerate(self._drawable_rows()):
             start_point = (c.PATTERN_KNOT_GAP, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
             if row_num % 2 == 1:
                 start_point = (c.PATTERN_KNOT_GAP * 2, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
@@ -154,7 +159,7 @@ class Bracelet:
     def _draw_pattern_knots(self, img, from_height):
         draw = ImageDraw.Draw(img)
         
-        for row_num, row in enumerate(self.rows):
+        for row_num, row in enumerate(self._drawable_rows()):
             start_point = (c.PATTERN_KNOT_GAP, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
             if row_num % 2 == 1:
                 start_point = (c.PATTERN_KNOT_GAP * 2, from_height + 2 * c.PATTERN_KNOT_GAP * (row_num + 1))
@@ -184,9 +189,9 @@ class Bracelet:
             width = max(width, c.PATTERN_WIDTH)
             height = init_height + c.PATTERN_BLANK_SPACE * 2
             if self.pattern_size is not None:
-                height += c.PATTERN_ROW_HEIGHT * self.pattern_size
+                height += c.PATTERN_KNOT_GAP * 2 * self.pattern_size
             else:
-                height += c.PATTERN_ROW_HEIGHT * len(self.rows)
+                height += c.PATTERN_KNOT_GAP * 2 * len(self.rows)
         else:
             height = init_height
         
