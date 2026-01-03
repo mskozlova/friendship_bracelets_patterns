@@ -18,11 +18,11 @@ def draw_arrow(draw, center, radius, direction, colour):
         dir_multiplier = -1
     draw.line(
         [
-            add(center, (-radius // 2, -dir_multiplier * radius // 2)),
-            add(center, (radius // 2, dir_multiplier * radius // 2))
+            add(center, (-radius // 3, -dir_multiplier * radius // 2)),
+            add(center, (radius // 3, dir_multiplier * radius // 2))
         ],
         fill=colour,
-        width=2
+        width=3
     )
     # TODO: add arrow point
     
