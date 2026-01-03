@@ -33,8 +33,8 @@ def draw_thread(draw, knot_center, length, width, direction, fill):
         dir_multiplier = -1
     draw.polygon(
         [
-            add(knot_center, (-width // 2 - dir_multiplier * width // 2, 0)),
-            add(knot_center, (width // 2 - dir_multiplier * width // 2, 0)),
+            add(knot_center, (-width // 2 + dir_multiplier * width // 2, 0)),
+            add(knot_center, (width // 2 + dir_multiplier * width // 2, 0)),
             add(knot_center, (width // 2 + dir_multiplier * (length // 2 - width // 2), -length)),
             add(knot_center, (-width // 2 + dir_multiplier * (length // 2 - width // 2), -length)),
         ],
