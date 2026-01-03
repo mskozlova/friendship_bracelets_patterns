@@ -69,26 +69,37 @@ class Bracelet:
         
     def _generate_mode(self):
         return random.randint(0, 3)
+    
+    def _generate_row_modes(self, row_length, is_symmetrical=False):
+        if not is_symmetrical:
+            return [self._generate_mode() for _ in range(row_length)]
+        half_row = [self._generate_mode() for _ in range((row_length + 1) // 2)]
+        reversed_half_row = half_row[:row_length // 2][::-1]
+        symmetrical_half_row = [3 - mode for mode in reversed_half_row]
+        return half_row + symmetrical_half_row
         
-    def _generate_row(self):
+    def _generate_row(self, is_symmetrical=False):
         threads = self._get_current_threads()
         assert len(threads) % 2 == 0, f"Odd number of threads: {threads}"
         
-        row = [Knot(left, right, self._generate_mode()) 
-               for left, right in zip(threads[::2], threads[1::2])]
+        modes = self._generate_row_modes(len(threads) // 2, is_symmetrical)
+        
+        row = [Knot(left, right, mode) 
+               for left, right, mode 
+               in zip(threads[::2], threads[1::2], modes)]
             
         self.rows.append(row)
         
-    def generate(self, n_rows=5):
+    def generate(self, n_rows=5, is_symmetrical=False):
         for _ in range(n_rows):
-            self._generate_row()
+            self._generate_row(is_symmetrical)
         self.pattern_size = None
             
-    def generate_repeated(self, pattern_size, n_repeats):
+    def generate_repeated(self, pattern_size, n_repeats, is_symmetrical=False):
         assert pattern_size % 2 == 0, f"Can only generate even length patterns, got {pattern_size}"
         while True:
             self.rows = []
-            self.generate(pattern_size)
+            self.generate(pattern_size, is_symmetrical)
             threads = self._get_current_threads()
             matches = True
             for t_input, t_cur in zip(self.input_threads, threads):
